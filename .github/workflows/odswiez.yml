@@ -1,0 +1,41 @@
+name: Odswiez dane
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: odswiez
+  cancel-in-progress: false
+
+jobs:
+  odswiez:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Kod silnika
+        uses: actions/checkout@v4
+
+      - name: Dotychczasowe dane (galaz dane)
+        run: |
+          git clone --quiet --depth 1 --branch dane "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dane || mkdir -p dane
+          rm -rf dane/.git
+
+      - name: Silnik czyta op.gg
+        env:
+          CHM_DATA: dane
+        run: python3 silnik.py
+
+      - name: Zapisz dane (jedna rewizja na galezi dane)
+        run: |
+          cd dane
+          git init --quiet -b dane
+          git config user.name "challengerometr"
+          git config user.email "challengerometr@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "dane $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dane

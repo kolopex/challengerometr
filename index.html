@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challengerometr</title>
+<meta name="description" content="Czy Ctairan#EUW wbije Challengera przed końcem sezonu? Szansa, seria, dzienna norma i postacie, liczone z danych op.gg.">
+<meta property="og:title" content="Challengerometr">
+<meta property="og:description" content="Czy Ctairan#EUW wbije Challengera przed końcem sezonu? Szansa, seria i dzienna norma, liczone z danych op.gg.">
+<meta property="og:image" content="https://kolopex.github.io/challengerometr/podglad.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#141737">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141737'/%3E%3Cpath d='M10 44 L15 18 L25 32 L32 12 L39 32 L49 18 L54 44 Z' fill='%23ffd23f' stroke='%2307081a' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='11' y='44' width='42' height='8' rx='3' fill='%23ff5d8f' stroke='%2307081a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* plan: komiksowy panel na granacie. Grube obrysy, twarde cienie, naklejki, kropki rastra. */
+  --bg:#141737; --surface:#1d2150; --card:#262b66; --ink:#fff8e7; --muted:#b9bce8; --edge:#07081a;
+  --yellow:#ffd23f; --pink:#ff5d8f; --cyan:#4fd8ff; --green:#5fe39a; --red:#ff7b7b;
+  --s-lp:#d18f0a; --s-chall:#e9588a; --s-gm:#2aa3d0;
+  --fd:"Titan One","Trebuchet MS",system-ui,sans-serif;
+  --fb:"Rubik","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1.2px,transparent 0);background-size:22px 22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:var(--cyan)}
+h1,h2,h3{font-family:var(--fd);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:28px;line-height:1.1}
+h3{font-size:19px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:20px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+.card{background:var(--card);border:3px solid var(--edge);border-radius:16px;box-shadow:6px 6px 0 var(--edge);padding:18px 20px;min-width:0}
+.card.y{background:var(--yellow);color:#1c1500}
+.card.y .muted{color:#5a4700}
+.card.dark{background:var(--surface)}
+.tag{display:inline-block;font:400 13px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;background:var(--pink);color:#22000c;
+  border:2px solid var(--edge);border-radius:999px;padding:5px 11px;transform:rotate(-2deg);box-shadow:2px 2px 0 var(--edge)}
+.tag.c{background:var(--cyan);color:#00202b;transform:rotate(1.5deg)}
+.tag.g{background:var(--green);color:#012a12;transform:rotate(-1deg)}
+.tag.yl{background:var(--yellow);color:#1c1500}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+
+/* pasek gorny */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font:400 34px/1 var(--fd);color:var(--yellow);-webkit-text-stroke:2px var(--edge);paint-order:stroke fill;text-shadow:4px 4px 0 var(--edge);letter-spacing:.02em}
+.logo span{color:var(--pink)}
+.btn{font:500 14.5px var(--fb);color:var(--ink);background:var(--card);border:3px solid var(--edge);border-radius:12px;padding:8px 14px;
+  box-shadow:3px 3px 0 var(--edge);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--yellow);color:#1c1500}
+.status{font-size:13.5px;color:var(--muted)}
+.status b{color:var(--ink)}
+.err{background:#4a1220;border:3px solid var(--edge);border-radius:12px;padding:10px 14px;color:#ffd9de}
+
+/* profil */
+.profile{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.badge{width:92px;height:92px;position:relative;flex:none}
+.badge .lvl{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--edge);color:var(--yellow);font:400 13px var(--fd);
+  padding:2px 9px;border-radius:999px;border:2px solid var(--yellow)}
+.nick{font:400 36px/1.05 var(--fd)}
+.nick small{font:400 22px var(--fd);color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--surface);border:2px solid var(--edge);border-radius:999px;padding:3px 11px;font-size:13.5px}
+.streak{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:3px dashed var(--edge);padding-top:14px}
+.streak b{font:400 30px/1 var(--fd);letter-spacing:.02em}
+.streak.w b{color:var(--green)} .streak.l b{color:var(--red)} .streak.u b{color:var(--muted)}
+.dots{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.dots i{width:24px;height:24px;border:2px solid var(--edge);border-radius:7px;font:700 12px/20px var(--fb);text-align:center;font-style:normal;color:#07081a}
+.dots i.W{background:var(--green)} .dots i.L{background:var(--red)} .dots i.U{background:#7d80ab}
+.rankbox{text-align:right}
+.rankbox .tier{font:400 30px/1 var(--fd);color:var(--cyan);letter-spacing:.03em}
+.rankbox .lp{font:400 46px/1 var(--fd)}
+@media (max-width:760px){.profile{grid-template-columns:auto 1fr}.rankbox{grid-column:1/-1;text-align:left}}
+
+.g3{display:grid;gap:20px;grid-template-columns:1.5fr 1fr 1fr}
+.g2{display:grid;gap:20px;grid-template-columns:1fr 1fr}
+.g2w{display:grid;gap:20px;grid-template-columns:1.25fr 1fr}
+@media (max-width:980px){.g3,.g2,.g2w{grid-template-columns:1fr}}
+
+.big{font:400 clamp(60px,9vw,104px)/.95 var(--fd);color:#1c1500;letter-spacing:.01em}
+.card.y .verdict{font:400 22px/1.2 var(--fd);margin-top:8px}
+.kop{margin-top:14px}
+.kopbar{height:22px;border:3px solid var(--edge);border-radius:999px;background:#fff8e7;overflow:hidden}
+.kopbar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#ff86ab 10px 20px);border-right:3px solid var(--edge)}
+.koplab{display:flex;justify-content:space-between;font-size:12.5px;margin-top:3px}
+.minis{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mini{background:#1c1500;color:var(--ink);border-radius:12px;padding:8px 12px;min-width:120px}
+.mini b{display:block;font:400 26px/1 var(--fd);color:var(--yellow)}
+.mini span{font-size:12.5px;color:#d9d2b8}
+
+.count{font:400 54px/1 var(--fd);color:var(--cyan)}
+.count small{font:400 22px var(--fd);color:var(--ink)}
+input[type=date]{font:500 14px var(--fb);background:var(--surface);color:var(--ink);border:2px solid var(--edge);border-radius:8px;padding:4px 8px}
+
+/* droga na szczyt */
+.road{position:relative;height:150px;margin:6px 8px 0}
+.track{position:absolute;left:0;right:0;top:64px;height:26px;border:3px solid var(--edge);border-radius:999px;background:var(--surface);overflow:hidden}
+.track i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--yellow) 0 12px,#ffe27a 12px 24px);border-right:3px solid var(--edge)}
+.flag{position:absolute;top:0;bottom:0;width:0}
+.flag::before{content:"";position:absolute;left:-1.5px;top:34px;height:84px;border-left:3px dashed var(--fc,var(--ink))}
+.flag b{position:absolute;white-space:nowrap;transform:translateX(-50%);font:400 15px/1.15 var(--fd);text-align:center;color:var(--fc,var(--ink))}
+.flag b small{display:block;font:400 12px var(--fb);color:var(--muted)}
+.flag.up b{top:0}
+.flag.down b{bottom:0}
+.flag.edge-r b{transform:translateX(-100%)}
+.gaps{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.gap{background:var(--surface);border:2px solid var(--edge);border-radius:12px;padding:8px 14px}
+.gap b{font:400 24px/1 var(--fd)}
+
+/* tabele */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:500 12.5px var(--fb);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--edge)}
+td{padding:7px 8px;border-bottom:1px solid rgba(7,8,26,.55)}
+td.r,th.r{text-align:right}
+tr.me td{background:rgba(255,210,63,.14)}
+tr.me td:first-child{border-left:4px solid var(--yellow)}
+.tablewrap{overflow-x:auto}
+.seg{display:inline-flex;border:3px solid var(--edge);border-radius:12px;overflow:hidden}
+.seg button{font:500 14px var(--fb);background:var(--surface);color:var(--ink);border:0;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--yellow);color:#1c1500}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;border:2px solid var(--edge)}
+.pill.ok{background:var(--green);color:#012a12}
+.pill.bad{background:var(--red);color:#2b0005}
+.pill.mid{background:var(--yellow);color:#1c1500}
+
+/* suwaki */
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-bottom:10px}
+.sl label{font-size:14px}
+.sl output{font:400 18px var(--fd);color:var(--yellow)}
+.sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--yellow)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 12px}
+
+/* wykresy */
+.chart{position:relative;background:var(--surface);border:3px solid var(--edge);border-radius:12px;padding:6px}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#07081a;border:2px solid var(--yellow);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;
+  white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:5}
+.tip b{font-family:var(--fd);font-weight:400;font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.dash{border-top-style:dashed}
+.legend i.band{height:12px;border:0;background:rgba(209,143,10,.28)}
+
+/* postacie */
+.wr{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center;min-width:150px}
+.wrbar{height:12px;border:2px solid var(--edge);border-radius:999px;background:#3a2030;overflow:hidden}
+.wrbar i{display:block;height:100%;background:var(--cyan)}
+.awards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:980px){.awards{grid-template-columns:1fr 1fr}}
+.award{border:3px solid var(--edge);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--edge);background:var(--surface)}
+.award:nth-child(odd){transform:rotate(-1deg)}
+.award:nth-child(even){transform:rotate(1deg)}
+.award .who{font:400 26px/1.05 var(--fd);margin:6px 0 2px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:980px){.facts{grid-template-columns:1fr}}
+.fact b{display:block;font:400 34px/1 var(--fd);color:var(--yellow);margin:6px 0 4px}
+.logrow{display:grid;grid-template-columns:150px 90px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid rgba(7,8,26,.55);font-variant-numeric:tabular-nums}
+.up{color:var(--green)} .dn{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--yellow);color:#1c1500;border:3px solid var(--edge);border-radius:12px;
+  box-shadow:5px 5px 0 var(--edge);padding:10px 16px;font-weight:500;z-index:20;max-width:min(92vw,640px)}
+.chart{overflow-x:auto}
+.g2>*,.g2w>*,.g3>*{min-width:0}
+@media (max-width:620px){
+  .wrap{padding:12px 12px 48px;gap:16px}
+  .card{padding:14px 14px;box-shadow:4px 4px 0 var(--edge)}
+  .logo{font-size:27px}
+  h2{font-size:23px}
+  .nick{font-size:29px}
+  .nick small{font-size:17px}
+  .badge{width:70px;height:70px}
+  .badge svg{width:70px;height:70px}
+  .rankbox .lp{font-size:38px}
+  .rankbox .tier{font-size:24px}
+  .streak b{font-size:24px}
+  .dots{margin-left:0}
+  .awards{grid-template-columns:1fr}
+  .award{transform:none!important}
+  .logrow{grid-template-columns:1fr auto}
+  .logrow span:last-child{grid-column:1/-1}
+  #fan svg{min-width:780px}
+  #hist svg{min-width:560px}
+  .flag b{font-size:13px}
+  .btn{padding:7px 11px;font-size:13.5px}
+}
+details summary{cursor:pointer;font-family:var(--fd);font-size:18px}
+footer{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <div class="logo">CHALLENGERO<span>METR</span></div>
+    <div class="small" id="tagl" style="color:var(--cyan);margin-top:4px"></div>
+    <div class="status" id="status">Łączę się z silnikiem...</div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn primary" id="btnRefresh" type="button">Odśwież</button>
+    <button class="btn" id="btnShare" type="button">Obrazek na Messengera</button>
+    <a class="btn" id="btnOpgg" href="https://op.gg/lol/summoners/euw/Ctairan-EUW" target="_blank" rel="noopener">Profil na op.gg</a>
+  </div>
+</header>
+<div id="errbox"></div>
+
+<section class="card dark">
+  <div class="profile">
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 92 92" width="92" height="92">
+        <circle cx="46" cy="46" r="42" fill="#262b66" stroke="#07081a" stroke-width="4"/>
+        <path d="M18 60 L24 30 L36 46 L46 22 L56 46 L68 30 L74 60 Z" fill="#ffd23f" stroke="#07081a" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="20" y="60" width="52" height="10" rx="3" fill="#ff5d8f" stroke="#07081a" stroke-width="4"/>
+        <circle cx="46" cy="22" r="4" fill="#4fd8ff" stroke="#07081a" stroke-width="3"/>
+      </svg>
+      <span class="lvl num" id="lvl">?</span>
+    </div>
+    <div>
+      <div class="nick"><span id="nick">Ctairan</span> <small id="tagline">#EUW</small></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="rankbox">
+      <div class="tier" id="tier">...</div>
+      <div class="lp num" id="lp">...</div>
+      <div class="muted num" id="wl"></div>
+    </div>
+    <div class="streak" id="streakBox" hidden>
+      <span class="tag yl">Seria</span>
+      <b id="streakBig"></b>
+      <span id="streakTxt"></span>
+      <div class="dots" id="streakDots" role="img" aria-label="Ostatnie gry od najstarszej do najnowszej"></div>
+    </div>
+  </div>
+</section>
+
+<section class="g3">
+  <div class="card y">
+    <span class="tag">Szansa na Challengera</span>
+    <div class="big num" id="pChall">...</div>
+    <div class="verdict" id="verdict"></div>
+    <div class="kop">
+      <div class="kopbar" role="img" aria-label="Poziom kopium"><i id="kopfill" style="width:0%"></i></div>
+      <div class="koplab"><span>chłodny realizm</span><span id="koptxt">kopium</span><span>czyste kopium</span></div>
+    </div>
+    <div class="minis">
+      <div class="mini"><b class="num" id="pGM">...</b><span>szansa na Grandmastera</span></div>
+      <div class="mini"><b class="num" id="pPeak">...</b><span>szansa na nowy peak</span></div>
+      <div class="mini"><b class="num" id="medEnd">...</b><span>typowy finisz sezonu</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <span class="tag c">Do końca sezonu</span>
+    <div class="count num" id="count" style="margin-top:12px">...</div>
+    <p class="small muted" id="endtxt" style="margin:8px 0"></p>
+    <p class="small" id="gamesLeft" style="margin:0 0 10px"></p>
+    <label class="small" for="endDate">Inna data końca</label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      <input type="date" id="endDate">
+      <button class="btn" id="endReset" type="button" style="padding:4px 10px;font-size:13px">domyślna</button>
+    </div>
+  </div>
+  <div class="card">
+    <span class="tag g">Ostatnie 10 gier</span>
+    <div class="count num" id="tenLp" style="margin-top:12px;color:var(--green)">...</div>
+    <p class="num" id="tenWl" style="margin:6px 0 8px"></p>
+    <div class="dots" id="tenDots" style="margin:0 0 10px;justify-content:flex-start" role="img" aria-label="Ostatnie 10 gier od najstarszej do najnowszej"></div>
+    <p class="small muted" id="tenNote" style="margin:0"></p>
+    <p class="small" id="weekLine" style="margin:10px 0 0"></p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>Droga na szczyt</h2><span class="muted small" id="roadNote"></span></div>
+  <div class="road" id="road"></div>
+  <div class="gaps" id="gaps"></div>
+</section>
+
+<section class="g2w">
+  <div class="card">
+    <div class="head">
+      <h2>Dzienna norma</h2>
+      <div class="seg" role="group" aria-label="Cel">
+        <button type="button" id="tgChall" aria-pressed="true">Challenger</button>
+        <button type="button" id="tgGM" aria-pressed="false">Grandmaster</button>
+      </div>
+    </div>
+    <p id="normLead" style="margin:0 0 10px"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gier dziennie</th><th>Musi wygrać</th><th class="r">Winrate</th><th class="r">Ocena</th></tr></thead>
+      <tbody id="normBody"></tbody>
+    </table></div>
+    <p class="small muted" id="normFoot" style="margin:10px 0 0"></p>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Symulator</h2><button class="btn" id="simReset" type="button" style="padding:4px 10px;font-size:13px">wróć do danych</button></div>
+    <div class="sl"><label for="sWr">Winrate</label><output id="oWr" class="num"></output><input type="range" id="sWr" min="40" max="70" step="0.5"></div>
+    <div class="sl"><label for="sG">Gier dziennie</label><output id="oG" class="num"></output><input type="range" id="sG" min="0" max="30" step="1"></div>
+    <div class="sl"><label for="sA">LP za wygraną</label><output id="oA" class="num"></output><input type="range" id="sA" min="15" max="40" step="1"></div>
+    <div class="sl"><label for="sB">LP za przegraną</label><output id="oB" class="num"></output><input type="range" id="sB" min="15" max="45" step="1"></div>
+    <div class="sl"><label for="sD">Wygrane za podwójne LP (autofill)</label><output id="oD" class="num"></output><input type="range" id="sD" min="0" max="50" step="1"></div>
+    <div class="sl"><label for="sC">Próg Challengera rośnie o (LP dziennie)</label><output id="oC" class="num"></output><input type="range" id="sC" min="-5" max="20" step="0.5"></div>
+    <div class="sl"><label for="sK">Im wyżej, tym trudniej (pp winrate na 100 LP)</label><output id="oK" class="num"></output><input type="range" id="sK" min="0" max="1.5" step="0.1"></div>
+    <label class="check"><input type="checkbox" id="sU" checked> licz z niepewnością formy i progu</label>
+    <p class="small" id="oracle" style="margin:0"></p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>Prognoza do końca sezonu</h2><span class="tag yl">próg ucieka</span></div>
+  <div class="chart" id="fanWrap"><div class="tip" id="fanTip"></div><div id="fan"></div></div>
+  <div class="legend">
+    <span><i style="border-color:var(--s-lp)"></i>typowy przebieg LP (mediana)</span>
+    <span><i class="band"></i>8 na 10 symulacji mieści się tutaj</span>
+    <span><i class="dash" style="border-color:var(--s-chall)"></i>próg Challengera</span>
+    <span><i class="dash" style="border-color:var(--s-gm)"></i>próg Grandmastera</span>
+  </div>
+</section>
+
+<section class="g2w">
+  <div class="card">
+    <div class="head"><h2>Historia LP</h2><span class="muted small">kropki puste to dzienne punkty z op.gg, pełne to pomiary silnika</span></div>
+    <div class="chart" id="histWrap"><div class="tip" id="histTip"></div><div id="hist"></div></div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Próg nie stoi w miejscu</h2></div>
+    <div id="cutBox"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>Postacie</h2><span class="muted small" id="champNote"></span></div>
+  <div class="awards" id="awards"></div>
+  <div class="g2" style="margin-top:20px">
+    <div>
+      <h3>Ostatnie 7 dni</h3>
+      <div class="tablewrap"><table><thead><tr><th>Postać</th><th class="r">Bilans</th><th>Winrate</th><th class="r">Forma</th></tr></thead><tbody id="weekBody"></tbody></table></div>
+    </div>
+    <div>
+      <h3>Kim grać, żeby wbić</h3>
+      <p class="small muted" style="margin:4px 0 8px">Postacie z co najmniej 30 grami w sezonie. LP dziennie liczone przy jego obecnym tempie.</p>
+      <div class="tablewrap"><table><thead><tr><th>Postać</th><th class="r">Gry</th><th>Winrate</th><th class="r">LP dziennie</th></tr></thead><tbody id="pickBody"></tbody></table></div>
+    </div>
+  </div>
+  <h3 style="margin-top:20px">Cały sezon</h3>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Postać</th><th class="r">Gry</th><th>Winrate</th><th class="r">KDA</th><th class="r">CS/min</th><th class="r">Penty</th><th class="r">Quadry</th></tr></thead><tbody id="champBody"></tbody></table></div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>Ciekawostki z frontu</h2></div>
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>Dziennik zmian</h2><span class="muted small">każda zmiana LP zauważona przez silnik</span></div>
+  <div id="logBox"></div>
+</section>
+
+<section class="card dark">
+  <details>
+    <summary>Jak to jest liczone</summary>
+    <div id="howBox" class="small" style="margin-top:10px;max-width:75ch"></div>
+  </details>
+</section>
+
+<footer>Dane: publiczne strony op.gg. Challengerometr to zabawka statystyczna, nie wyrocznia. Strona kibica, niepowiązana z Riot Games ani z OP.GG. Odświeża się sama co minutę.</footer>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<!--SNAPSHOT-->
+<script>
+"use strict";
+const DAY = 864e5;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (n, d = 0) => Number(n).toLocaleString("pl-PL", {minimumFractionDigits: d, maximumFractionDigits: d});
+const sign = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n));
+const sign1 = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n), 1);
+const fmtP = p => p >= 0.9995 ? "100%" : p < 0.001 ? "<0,1%" : p < 0.1 ? fmt(p * 100, 1) + "%" : fmt(p * 100) + "%";
+const dShort = ms => new Date(ms).toLocaleDateString("pl-PL", {day: "numeric", month: "numeric"});
+const dLong = ms => new Date(ms).toLocaleString("pl-PL", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+const plur = (n, one, few, many) => { n = Math.abs(Math.round(n)); const d = n % 10, h = n % 100; return n === 1 ? one : (d >= 2 && d <= 4 && !(h >= 12 && h <= 14)) ? few : many; };
+const TAGLINES = ["Naukowo potwierdzony pomiar kopium", "Każdy LP się liczy, zwłaszcza ten stracony o trzeciej w nocy", "Sponsorem programu jest autofill na dżunglę", "Nie tiltuj, licz", "Jeszcze jedna i idę spać", "Drabinka EUW nie wybacza, ale my kibicujemy"];
+const TIER_PL = {Challenger: "CHALLENGER", Grandmaster: "GRANDMASTER", Master: "MASTER", Diamond: "DIAMENT", Emerald: "SZMARAGD", Platinum: "PLATYNA", Gold: "ZŁOTO", Silver: "SREBRO", Bronze: "BRĄZ", Iron: "ŻELAZO"};
+
+const SNAP = window.SNAPSHOT || null;
+let DATA = null, target = "chall", touched = false, lastSim = null, lastEst = null;
+
+/* ---------- pobieranie ---------- */
+const DATA_URL = "https://raw.githubusercontent.com/kolopex/challengerometr/dane/dane.json";
+async function load() {
+  try {
+    const r = await fetch(DATA_URL + "?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    DATA = await r.json();
+    render();
+  } catch (e) {
+    if (!DATA) $("#status").textContent = "Nie udało się pobrać danych. Odśwież stronę za chwilę.";
+  }
+}
+$("#btnRefresh").addEventListener("click", async () => {
+  $("#btnRefresh").textContent = "Pobieram...";
+  await load();
+  $("#btnRefresh").textContent = "Odśwież";
+});
+
+/* ---------- koniec sezonu ---------- */
+function seasonEnd() {
+  let v = null;
+  try { v = localStorage.getItem("chm_end"); } catch (e) {}
+  if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) return {ms: Date.parse(v + "T23:45:00Z"), custom: true};
+  return {ms: Date.parse((DATA && DATA.config && DATA.config.season_end_utc) || "2027-01-05T23:45:00Z"), custom: false};
+}
+$("#endDate").addEventListener("change", e => { try { localStorage.setItem("chm_end", e.target.value); } catch (x) {} render(); });
+$("#endReset").addEventListener("click", () => { try { localStorage.removeItem("chm_end"); } catch (x) {} render(); });
+
+/* ---------- oszacowania z danych ---------- */
+function estimates() {
+  const st = DATA.state || {}, now = st.now || {}, hist = DATA.history || [];
+  const W = now.wins || 0, L = now.losses || 0, games = W + L;
+  const week = st.week || [];
+  const wW = week.reduce((s, x) => s + x.w, 0), wL = week.reduce((s, x) => s + x.l, 0), wN = wW + wL;
+  const seasonWR = games ? W / games : 0.5;
+  const K = 150;
+  const p = (seasonWR * K + wW) / (K + wN);
+  const pSd = Math.sqrt(p * (1 - p) / (K + wN));
+  const gpd = wN ? wN / 7 : 8;
+
+  const live = hist.filter(h => !h.seed && h.lp != null);
+  const steps = [];
+  for (let i = 1; i < live.length; i++) {
+    if (live[i].w == null || live[i - 1].w == null) continue;
+    const dW = live[i].w - live[i - 1].w, dL = live[i].l - live[i - 1].l, dY = live[i].lp - live[i - 1].lp;
+    if (dW < 0 || dL < 0 || dW + dL === 0) continue;
+    steps.push({dW, dL, dY});
+  }
+  const med = arr => { const q = arr.slice(-15).sort((x, y) => x - y); return q[Math.floor(q.length / 2)]; };
+  const oneW = steps.filter(q => q.dW === 1 && q.dL === 0 && q.dY >= 12 && q.dY <= 40).map(q => q.dY);
+  const oneL = steps.filter(q => q.dL === 1 && q.dW === 0 && q.dY <= -12 && q.dY >= -45).map(q => -q.dY);
+  const w = oneW.length >= 3 ? med(oneW) : 27, l = oneL.length >= 3 ? med(oneL) : 33;
+  let nW = 0, bonus = 0, ng = 0;
+  steps.forEach(q => { nW += q.dW; ng += q.dW + q.dL; bonus += (q.dY + l * q.dL) / w - q.dW; });
+  const d = clamp((0.25 * 20 + bonus) / (20 + nW), 0, 0.5);
+
+  const slope = (key, prior) => {
+    const pts = live.filter(h => h[key] != null).map(h => [Date.parse(h.t) / DAY, h[key]]);
+    if (pts.length < 3) return {v: prior, sd: 4, span: 0, measured: null, n: pts.length};
+    const span = pts[pts.length - 1][0] - pts[0][0];
+    if (span < 1) return {v: prior, sd: 4, span, measured: null, n: pts.length};
+    const mx = pts.reduce((s, q) => s + q[0], 0) / pts.length, my = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+    let sxy = 0, sxx = 0;
+    pts.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) * (q[0] - mx); });
+    const m = sxx ? sxy / sxx : prior, w = span / (span + 3);
+    return {v: prior * (1 - w) + m * w, sd: Math.max(1.5, 4 * (1 - w)), span, measured: m, n: pts.length};
+  };
+  const cut = st.cutoffs || {};
+  return {
+    L0: now.lp || 0, W, L, games, seasonWR, wW, wL, wN, p, pSd, gpd, w, l, d, ng,
+    C0: cut.challenger || null, G0: cut.grandmaster || null,
+    cS: slope("chall", 6), gS: slope("gm", 5),
+    peak: (st.peak && st.peak.lp) || now.lp || 0, tier: now.tier || "?"
+  };
+}
+
+/* ---------- symulacja ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function poisson(r, lam) { if (lam <= 0) return 0; const lim = Math.exp(-lam); let k = 0, pp = 1; do { k++; pp *= r(); } while (pp > lim); return k - 1; }
+function checkpoints(nowMs, endMs) { const out = []; let next = Math.floor(nowMs / DAY) * DAY + DAY; while (next < endMs) { out.push(next); next += DAY; } out.push(endMs); return out; }
+
+function simulate(P) {
+  const cps = checkpoints(P.nowMs, P.endMs), n = cps.length, N = P.N;
+  const durs = cps.map((t, i) => (t - (i ? cps[i - 1] : P.nowMs)) / DAY), tt = cps.map(t => (t - P.nowMs) / DAY);
+  const paths = new Float32Array(N * n), r = mulberry32(20261207);
+  let hc = 0, hg = 0, hp = 0; const hitIdx = [];
+  for (let run = 0; run < N; run++) {
+    const p = P.uncert ? P.p + P.pSd * gauss(r) : P.p;
+    const sc = P.uncert ? P.cS + P.cSd * gauss(r) : P.cS, sg = P.uncert ? P.gS + P.gSd * gauss(r) : P.gS;
+    let L = P.L0, c = false, g2 = false, pk = false;
+    for (let i = 0; i < n; i++) {
+      const games = poisson(r, P.g * durs[i]);
+      for (let j = 0; j < games; j++) {
+        const pe = clamp(p - P.k / 100 * (L - P.L0) / 100, 0.05, 0.95);
+        if (r() < pe) L += (r() < P.d ? 2 * P.w : P.w); else { L -= P.l; if (L < 0) L = 0; }
+        if (L > P.peak) pk = true;
+      }
+      paths[run * n + i] = L;
+      if (!c && P.C0 != null && L >= Math.max(800, P.C0 + sc * tt[i])) { c = true; hitIdx.push(i); }
+      if (!g2 && P.G0 != null && L >= Math.max(400, P.G0 + sg * tt[i])) g2 = true;
+    }
+    if (c) hc++; if (g2) hg++; if (pk) hp++;
+  }
+  const q10 = [], q50 = [], q90 = [], col = new Float32Array(N);
+  for (let i = 0; i < n; i++) {
+    for (let run = 0; run < N; run++) col[run] = paths[run * n + i];
+    const s = Float32Array.from(col).sort();
+    q10.push(s[Math.floor(N * 0.1)]); q50.push(s[Math.floor(N * 0.5)]); q90.push(s[Math.floor(N * 0.9)]);
+  }
+  hitIdx.sort((x, y) => x - y);
+  return {pC: hc / N, pG: hg / N, pP: hp / N, cps, tt, q10, q50, q90, hitMed: hitIdx.length ? cps[hitIdx[Math.floor(hitIdx.length / 2)]] : null};
+}
+
+/* ---------- suwaki ---------- */
+const SL = {wr: $("#sWr"), g: $("#sG"), a: $("#sA"), b: $("#sB"), d: $("#sD"), c: $("#sC"), k: $("#sK"), u: $("#sU")};
+const effA = () => +SL.a.value * (1 + +SL.d.value / 100), effB = () => +SL.b.value;
+function setSliders(E) { SL.wr.value = (E.p * 100).toFixed(1); SL.g.value = Math.round(E.gpd); SL.a.value = Math.round(E.w); SL.b.value = Math.round(E.l); SL.d.value = Math.round(E.d * 100); SL.c.value = E.cS.v.toFixed(1); SL.k.value = 0.5; SL.u.checked = true; }
+Object.values(SL).forEach(el => el.addEventListener("input", () => { touched = true; renderSim(); }));
+$("#simReset").addEventListener("click", () => { touched = false; render(); });
+$("#tgChall").addEventListener("click", () => { target = "chall"; renderNorm(); });
+$("#tgGM").addEventListener("click", () => { target = "gm"; renderNorm(); });
+
+function params() {
+  const E = lastEst, end = seasonEnd();
+  return {
+    L0: E.L0, p: +SL.wr.value / 100, pSd: E.pSd, g: +SL.g.value, w: +SL.a.value, l: +SL.b.value, d: +SL.d.value / 100, k: +SL.k.value,
+    C0: E.C0, cS: +SL.c.value, cSd: E.cS.sd, G0: E.G0, gS: E.gS.v, gSd: E.gS.sd, peak: E.peak,
+    nowMs: Math.floor(Date.now() / 18e5) * 18e5, endMs: end.ms, uncert: SL.u.checked, N: 16000
+  };
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!DATA) return;
+  const st = DATA.state || {}, now = st.now, eng = st.engine || {};
+  const pl = st.player || {};
+  if (pl.profile_url) $("#btnOpgg").href = pl.profile_url;
+  // status
+  let s = "";
+  if (eng.last_ok) s += "Dane z op.gg pobrane " + agoPl((Date.now() - Date.parse(eng.last_ok)) / 60000) + " (o <b>" + new Date(eng.last_ok).toLocaleTimeString("pl-PL", {hour: "2-digit", minute: "2-digit"}) + "</b>). ";
+  if (now && now.opgg_updated_min != null) s += "Profil na op.gg odświeżony " + agoPl(now.opgg_updated_min + (Date.now() - Date.parse(now.t)) / 60000) + ". ";
+  s += "Silnik zagląda na op.gg co kilkanaście minut.";
+  $("#status").innerHTML = s || "Silnik zbiera pierwsze dane...";
+  $("#errbox").innerHTML = eng.last_error ? '<div class="err">Ostatnie sprawdzenie się nie udało: ' + esc(eng.last_error) + ". Silnik spróbuje ponownie przy następnym przebiegu. Na ekranie są ostatnie dobre dane.</div>" : "";
+  if (!now) return;
+
+  lastEst = estimates();
+  const E = lastEst;
+  if (!touched) setSliders(E);
+
+  // profil
+  $("#nick").textContent = pl.game_name || "?";
+  $("#tagline").textContent = "#" + (pl.tag || "");
+  $("#lvl").textContent = pl.level != null ? pl.level : "?";
+  $("#tier").textContent = (TIER_PL[now.tier] || now.tier || "?") + (now.division ? " " + now.division : "");
+  $("#lp").textContent = fmt(now.lp) + " LP";
+  $("#wl").textContent = fmt(E.W) + "W " + fmt(E.L) + "L, winrate " + fmt(E.seasonWR * 100, 1) + "%";
+  const chips = [];
+  chips.push((pl.region || "").toUpperCase());
+  if (now.ladder_rank) chips.push("miejsce " + fmt(now.ladder_rank) + " na serwerze");
+  if (now.top_pct != null) chips.push("top " + fmt(now.top_pct, 3) + "%");
+  if (st.peak) chips.push("peak sezonu " + fmt(st.peak.lp) + " LP");
+  $("#chips").innerHTML = chips.filter(Boolean).map(c => '<span class="chip num">' + esc(c) + "</span>").join("");
+
+  renderStreak();
+  renderCountdown();
+  renderTen();
+  renderRoad();
+  renderSim();
+  renderHist();
+  renderCut();
+  renderChamps();
+  renderFacts();
+  renderLog();
+  renderHow();
+}
+
+function streakInfo() {
+  const seq = gamesList().map(e => (e.r === "W" || e.r === "L") ? e.r : "?").join("");
+  if (!seq) return null;
+  const last = seq[seq.length - 1];
+  let n = 0, i = seq.length - 1;
+  if (last !== "?") while (i >= 0 && seq[i] === last) { n++; i--; }
+  const plus = (i >= 0 && seq[i] !== "?") ? "" : "+";
+  let big, txt, cls;
+  if (last === "?") { cls = "u"; big = "SERIA NIEZNANA"; txt = "Zagrał kilka gier, kiedy aplikacja nie patrzyła. Wyjaśni się po następnej grze."; }
+  else if (last === "W") {
+    cls = "w"; big = n >= 2 ? "WINSTREAK: " + n + plus : "BEZ SERII";
+    txt = n === 1 ? "Ostatnia gra wygrana. Seria dopiero się rozkręca." : n === 2 ? "Dwie z rzędu. Pachnie winstreakiem." : n <= 4 ? "Nie dotykać, działa." : "Ktoś tu znalazł przycisk do wygrywania.";
+  } else {
+    cls = "l"; big = n >= 2 ? "LOSESTREAK: " + n + plus : "BEZ SERII";
+    txt = n === 1 ? "Ostatnia gra przegrana. Jeszcze nic się nie stało." : n === 2 ? "Dwie w plecy. Czas na łyk wody." : n <= 4 ? "Herbata, spacer, potem kolejka." : "Odłóż myszkę. Powoli.";
+  }
+  return {seq, cls, big, txt};
+}
+
+function renderStreak() {
+  const I = streakInfo(), box = $("#streakBox");
+  if (!I) { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = "streak " + I.cls;
+  $("#streakBig").textContent = I.big;
+  $("#streakTxt").textContent = I.txt;
+  $("#streakDots").innerHTML = I.seq.slice(-14).split("").map(c => '<i class="' + (c === "?" ? "U" : c) + '">' + (c === "?" ? "?" : c) + "</i>").join("");
+}
+
+/* ---------- obrazek do wysłania ---------- */
+async function shareCard() {
+  const E = lastEst, st = DATA && DATA.state, S = lastSim && lastSim.S;
+  if (!E || !st || !st.now || !S) return null;
+  try { await Promise.all([document.fonts.load('400 60px "Titan One"'), document.fonts.load('400 30px Rubik'), document.fonts.load('500 30px Rubik')]); } catch (e) {}
+  const now = st.now, pl = st.player || {};
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const FD = '"Titan One","Trebuchet MS",sans-serif', FB = 'Rubik,"Segoe UI",sans-serif';
+  const INK = "#fff8e7", MUT = "#b9bce8", EDGE = "#07081a", YEL = "#ffd23f", PINK = "#ff5d8f", CYAN = "#4fd8ff", GREEN = "#5fe39a", RED = "#ff7b7b", DARK = "#1c1500";
+  x.fillStyle = "#141737"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(255,255,255,.07)";
+  for (let yy = 13; yy < H; yy += 26) for (let xx = 13; xx < W; xx += 26) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); }
+  const rr = (bx, by, bw, bh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(bx, by, bw, bh, r); else x.rect(bx, by, bw, bh); };
+  const box = (bx, by, bw, bh, fill, r = 26) => { x.fillStyle = EDGE; rr(bx + 9, by + 9, bw, bh, r); x.fill(); x.fillStyle = fill; rr(bx, by, bw, bh, r); x.fill(); x.lineWidth = 5; x.strokeStyle = EDGE; x.stroke(); };
+  const text = (t, tx, ty, font, color, align = "left") => { x.font = font; x.fillStyle = color; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(t, tx, ty); return x.measureText(t).width; };
+  const pill = (t, tx, ty, bg, fg) => { x.font = "400 25px " + FD; const w = x.measureText(t).width + 38; x.fillStyle = EDGE; rr(tx + 4, ty + 4, w, 46, 23); x.fill(); x.fillStyle = bg; rr(tx, ty, w, 46, 23); x.fill(); x.lineWidth = 4; x.strokeStyle = EDGE; x.stroke(); text(t, tx + 19, ty + 33, "400 25px " + FD, fg); return w; };
+  const wrap = (t, tx, ty, maxW, lh, font, color) => { x.font = font; let line = "", yy = ty; t.split(" ").forEach(wd => { const probe = line ? line + " " + wd : wd; if (x.measureText(probe).width > maxW && line) { text(line, tx, yy, font, color); line = wd; yy += lh; } else line = probe; }); if (line) text(line, tx, yy, font, color); return yy; };
+
+  // logo
+  x.lineJoin = "round"; x.font = "400 68px " + FD; x.textAlign = "left"; x.textBaseline = "alphabetic";
+  const l1 = "CHALLENGERO", w1 = x.measureText(l1).width;
+  x.lineWidth = 12; x.strokeStyle = EDGE; x.strokeText(l1 + "METR", 50, 112);
+  x.fillStyle = YEL; x.fillText(l1, 50, 112); x.fillStyle = PINK; x.fillText("METR", 50 + w1, 112);
+  text("stan z " + new Date(Date.parse(SNAP ? DATA.snapshot_time : now.t)).toLocaleString("pl-PL", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}), W - 50, 108, "400 26px " + FB, MUT, "right");
+
+  // profil
+  box(50, 150, 980, 290, "#1d2150");
+  const nw = text(pl.game_name || "?", 90, 245, "400 74px " + FD, INK);
+  text("#" + (pl.tag || ""), 90 + nw + 16, 245, "400 40px " + FD, MUT);
+  text((TIER_PL[now.tier] || now.tier || "") + (now.division ? " " + now.division : ""), 990, 215, "400 42px " + FD, CYAN, "right");
+  text(fmt(now.lp) + " LP", 990, 290, "400 74px " + FD, INK, "right");
+  text((now.ladder_rank ? "miejsce " + fmt(now.ladder_rank) + " na " + (pl.region || "").toUpperCase() : "") + (now.top_pct != null ? ", top " + fmt(now.top_pct, 3) + "%" : ""), 90, 300, "400 27px " + FB, MUT);
+  text(fmt(E.W) + "W " + fmt(E.L) + "L, winrate " + fmt(E.seasonWR * 100, 1) + "%", 990, 335, "400 27px " + FB, MUT, "right");
+  x.setLineDash([12, 10]); x.lineWidth = 4; x.strokeStyle = EDGE; x.beginPath(); x.moveTo(84, 360); x.lineTo(996, 360); x.stroke(); x.setLineDash([]);
+  const I = streakInfo();
+  if (I) {
+    text(I.big, 90, 412, "400 36px " + FD, I.cls === "w" ? GREEN : I.cls === "l" ? RED : MUT);
+    const seq = I.seq.slice(-14).split(""); let dx = 990 - seq.length * 36 + 6;
+    seq.forEach(ch => { x.fillStyle = ch === "W" ? GREEN : ch === "L" ? RED : "#7d80ab"; rr(dx, 384, 30, 30, 8); x.fill(); x.lineWidth = 3; x.strokeStyle = EDGE; x.stroke(); text(ch, dx + 15, 407, "700 17px " + FB, EDGE, "center"); dx += 36; });
+  }
+
+  // szansa
+  const pC = E.tier === "Challenger" ? 1 : S.pC;
+  box(50, 475, 980, 385, YEL);
+  pill("SZANSA NA CHALLENGERA", 86, 505, PINK, "#22000c");
+  const pw = text(fmtP(pC), 82, 745, "400 190px " + FD, DARK);
+  wrap(verdict(pC, E.tier), 110 + pw, 640, 990 - (110 + pw), 46, "400 37px " + FD, DARK);
+  const kop = Math.round((1 - pC) * 100);
+  x.fillStyle = "#fff8e7"; rr(86, 785, 908, 30, 15); x.fill(); x.lineWidth = 4; x.strokeStyle = EDGE; x.stroke();
+  x.save(); rr(86, 785, 908 * kop / 100, 30, 15); x.clip(); x.fillStyle = PINK; x.fillRect(86, 785, 908, 30);
+  x.strokeStyle = "#ff86ab"; x.lineWidth = 9; for (let k = 60; k < 1040; k += 26) { x.beginPath(); x.moveTo(k, 820); x.lineTo(k + 34, 780); x.stroke(); }
+  x.restore();
+  text("poziom kopium: " + kop + "%", 540, 845, "500 22px " + FB, "#5a4700", "center");
+
+  // trzy kafle
+  const n = S.q50.length - 1;
+  const minis = [[(E.tier === "Grandmaster" || E.tier === "Challenger") ? "jest" : fmtP(S.pG), "szansa na Grandmastera"], [fmtP(S.pP), "szansa na nowy peak"], [fmt(S.q50[n]) + " LP", "typowy finisz sezonu"]];
+  minis.forEach((mm, k) => { const bx = 50 + k * 333; box(bx, 895, 314, 130, "#262b66", 22); text(mm[0], bx + 26, 958, "400 50px " + FD, YEL); text(mm[1], bx + 26, 998, "400 23px " + FB, MUT); });
+
+  // konkrety
+  box(50, 1060, 980, 215, "#262b66");
+  const lines = [];
+  if (E.C0) lines.push("Do Challengera brakuje " + fmt(Math.max(0, E.C0 - E.L0)) + " LP. Próg dziś to " + fmt(E.C0) + " LP i dalej rośnie.");
+  const nd = normNeed("chall"), end = seasonEnd(), dleft = Math.max(0, Math.floor((end.ms - Date.now()) / DAY));
+  if (nd && nd.perDay > 0) {
+    const g = Math.max(1, Math.round(E.gpd)), pr = (nd.perDay / g + effB()) / (effA() + effB());
+    lines.push("Zostało " + dleft + " dni sezonu. Norma: " + sign(Math.ceil(nd.perDay)) + " LP dziennie, czyli " + (pr > 1 ? "więcej niż da się ugrać w " + g + " gier." : Math.ceil(pr * g - 1e-9) + " wygranych na " + g + " gier."));
+  }
+  const T = lastTen();
+  if (T) lines.push("Ostatnie " + T.n + " gier: " + (T.approx ? "około " : "") + T.w + "W " + T.l + "L" + (T.lpKnown ? ", " + sign(T.lp) + " LP." : "."));
+  let ly = 1118;
+  lines.forEach(t => { x.fillStyle = YEL; x.beginPath(); x.arc(96, ly - 10, 8, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = EDGE; x.stroke(); ly = wrap(t, 122, ly, 870, 38, "400 28px " + FB, INK) + 50; });
+  text("Dane z op.gg. Liczby to symulacja, nie wyrocznia.", 540, 1320, "400 22px " + FB, MUT, "center");
+  return c;
+}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 7000);
+}
+
+$("#btnShare").addEventListener("click", async () => {
+  const c = await shareCard();
+  if (!c) { toast("Jeszcze nie mam danych do obrazka. Spróbuj za chwilę."); return; }
+  c.toBlob(async blob => {
+    let copied = false;
+    try { await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]); copied = true; } catch (e) {}
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Challengerometr " + ((DATA.state.player || {}).game_name || "") + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(copied ? "Obrazek skopiowany. Wklej go w Messengerze przez Ctrl+V. Kopia jest też w Pobranych." : "Obrazek zapisany w Pobranych. Przeciągnij go do Messengera.");
+  }, "image/png");
+});
+
+function agoPl(min) {
+  min = Math.max(0, Math.round(min));
+  if (min < 1) return "przed chwilą";
+  if (min < 60) return min + " min temu";
+  const h = Math.round(min / 60);
+  if (h < 48) return h + " godz. temu";
+  return Math.round(h / 24) + " dni temu";
+}
+
+function renderCountdown() {
+  const end = seasonEnd(), left = end.ms - Date.now();
+  const el = $("#endDate");
+  if (document.activeElement !== el) el.value = new Date(end.ms).toISOString().slice(0, 10);
+  if (left <= 0) { $("#count").innerHTML = "Koniec"; $("#endtxt").textContent = "Sezon się skończył. Co wbite, to wbite."; return; }
+  const d = Math.floor(left / DAY), h = Math.floor((left % DAY) / 36e5);
+  $("#count").innerHTML = d + " <small>" + plur(d, "dzień", "dni", "dni") + "</small> " + h + " <small>godz.</small>";
+  if (lastEst) $("#gamesLeft").textContent = "W tym tempie zagra jeszcze około " + fmt(lastEst.gpd * left / DAY) + " gier. Każda może być tą jedyną.";
+  $("#endtxt").textContent = "Koniec sezonu: " + dLong(end.ms) + " czasu polskiego. " +
+    (end.custom ? "To data ustawiona ręcznie." : "Riot nie potwierdził jeszcze dokładnej daty, wiki LoL-a podaje 5 stycznia.");
+}
+
+function liveHist() { return (DATA.history || []).filter(h => !h.seed && h.lp != null); }
+
+function gamesList() {
+  const st = DATA.state || {};
+  if (st.games && st.games.length) return st.games;
+  return ((st.results || {}).seq || "").split("").filter(Boolean).map(c => ({r: c, lp: null}));
+}
+
+function lastTen() {
+  const g = gamesList().slice(-10);
+  if (!g.length) return null;
+  let w = 0, lp = 0, approx = false, lpKnown = true;
+  g.forEach(e => {
+    if (e.r === "W") w++;
+    else if (e.r !== "L") { approx = true; const k = e.bk || 2; w += (e.bw != null ? e.bw : k / 2) / k; }
+    if (e.lp == null) lpKnown = false; else lp += e.lp;
+  });
+  w = Math.round(w);
+  return {n: g.length, w, l: g.length - w, lp: Math.round(lp), approx, lpKnown, seq: g.map(e => e.r).join("")};
+}
+
+function renderTen() {
+  const T = lastTen(), el = $("#tenLp");
+  if (!T) { el.textContent = "..."; $("#tenWl").textContent = "Czekam na pierwsze gry."; $("#tenDots").innerHTML = ""; $("#tenNote").textContent = ""; return; }
+  el.textContent = T.lpKnown ? sign(T.lp) + " LP" : T.w + "W " + T.l + "L";
+  el.style.color = (T.lpKnown ? T.lp < 0 : T.w < T.l) ? "var(--red)" : "var(--green)";
+  $("#tenWl").textContent = (T.approx ? "około " : "") + T.w + "W " + T.l + "L, winrate " + fmt(T.w / T.n * 100) + "%" + (T.lpKnown ? ", średnio " + sign1(T.lp / T.n) + " LP na grę" : "");
+  $("#tenDots").innerHTML = T.seq.split("").map(c => '<i class="' + (c === "W" || c === "L" ? c : "U") + '">' + (c === "W" || c === "L" ? c : "?") + "</i>").join("");
+  const need = normNeed("chall"), E = lastEst;
+  let t = T.n < 10 ? "Na razie znam " + T.n + " " + plur(T.n, "grę", "gry", "gier") + ". " : "";
+  if (T.approx) t += "Część gier rozegrał przy wyłączonej aplikacji, więc bilans jest przybliżony. ";
+  if (need && need.perDay > 0) t += "Na Challengera potrzebuje średnio " + sign(Math.ceil(need.perDay / Math.max(1, E.gpd) * 10)) + " LP na każde 10 gier.";
+  $("#tenNote").textContent = t;
+  $("#weekLine").textContent = E.wN ? "Ostatnie 7 dni: " + E.wW + "W " + E.wL + "L, czyli " + fmt(E.wW / E.wN * 100) + "% winrate przy " + fmt(E.gpd, 1) + " gry dziennie." : "";
+}
+
+function renderRoad() {
+  const E = lastEst, st = DATA.state;
+  const C = E.C0, G = E.G0, max = Math.max((C || E.L0) * 1.08, E.L0 * 1.2, 1200);
+  const pos = v => clamp(v / max * 100, 0, 100);
+  let h = '<div class="track"><i style="width:' + pos(E.L0) + '%"></i></div>';
+  const narrow = window.innerWidth < 620;
+  const flag = (v, cls, color, title, sub) => '<div class="flag ' + cls + (pos(v) > 90 ? " edge-r" : "") + '" style="left:' + pos(v) + "%;--fc:" + color + '"><b>' + esc(title) + "<small>" + esc(sub) + "</small></b></div>";
+  h += flag(E.L0, "down", "var(--yellow)", (narrow ? "" : "tu jest: ") + fmt(E.L0) + " LP", narrow ? "teraz" : E.tier);
+  if (st.peak && st.peak.lp > E.L0 + max * 0.02) h += flag(st.peak.lp, "up", "var(--ink)", "peak " + fmt(st.peak.lp), narrow ? "" : "rekord sezonu");
+  if (G) h += flag(G, narrow ? "down" : "up", "var(--s-gm)", (narrow ? "GM " : "Grandmaster ") + fmt(G), narrow ? "" : "próg dziś");
+  if (C) h += flag(C, "up", "var(--s-chall)", (narrow ? "Chall " : "Challenger ") + fmt(C), narrow ? "" : "próg dziś");
+  $("#road").innerHTML = h;
+  const g = [];
+  if (st.peak) g.push(["do nowego peaku", Math.max(0, st.peak.lp + 1 - E.L0)]);
+  if (G) g.push(["do Grandmastera", Math.max(0, G - E.L0)]);
+  if (C) g.push(["do Challengera", Math.max(0, C - E.L0)]);
+  $("#gaps").innerHTML = g.map(x => '<div class="gap"><b class="num">' + fmt(x[1]) + ' LP</b> <span class="muted small">' + x[0] + "</span></div>").join("");
+  const lp = now => now.source === "ranking" ? "LP z tabeli rankingu op.gg" : "LP z profilu op.gg";
+  $("#roadNote").textContent = lp(st.now);
+}
+
+function normNeed(tg) {
+  const E = lastEst, end = seasonEnd(), D = (end.ms - Date.now()) / DAY;
+  const base = tg === "gm" ? E.G0 : E.C0, sl = tg === "gm" ? E.gS.v : +SL.c.value;
+  if (base == null || D <= 0) return null;
+  const cutEnd = Math.max(tg === "gm" ? 400 : 800, base + sl * D), gap = cutEnd - E.L0;
+  return {D, cutEnd, gap, perDay: gap / D, base, sl};
+}
+
+function renderNorm() {
+  $("#tgChall").setAttribute("aria-pressed", target === "chall");
+  $("#tgGM").setAttribute("aria-pressed", target === "gm");
+  const E = lastEst, nd = normNeed(target);
+  const name = target === "gm" ? "Grandmastera" : "Challengera";
+  if (!nd) { $("#normLead").textContent = "Brak danych o progu albo sezon już się skończył."; $("#normBody").innerHTML = ""; return; }
+  const a = effA(), b = effB(), p = +SL.wr.value / 100, g = +SL.g.value;
+  const drift = g * (a * p - b * (1 - p));
+  if (nd.gap <= 0) {
+    $("#normLead").innerHTML = "Jest już nad progiem " + name + ". Teraz tylko nie spaść do północy czasu serwera.";
+  } else {
+    $("#normLead").innerHTML = "Do progu " + name + " w ostatnim dniu sezonu (około <b class='num'>" + fmt(nd.cutEnd) + " LP</b>) brakuje <b class='num'>" + fmt(nd.gap) +
+      " LP</b>. To średnio <b class='num'>" + sign(Math.ceil(nd.perDay)) + " LP dziennie</b> przez " + fmt(nd.D) + " dni. Teraz robi około <b class='num'>" + sign(Math.round(drift)) + " LP dziennie</b>.";
+  }
+  const tempo = Math.max(1, Math.round(E.gpd));
+  const rows = Array.from(new Set([6, 10, tempo, 18, 22, 26])).sort((x, y) => x - y);
+  $("#normBody").innerHTML = rows.map(gg => {
+    const pr = (nd.perDay / gg + b) / (a + b);
+    let win, wr, pill;
+    if (pr > 1) { win = "za mało gier"; wr = "ponad 100%"; pill = '<span class="pill bad">nie da się</span>'; }
+    else {
+      const w = Math.max(0, Math.ceil(pr * gg - 1e-9));
+      win = w + " z " + gg; wr = fmt(Math.max(0, pr) * 100) + "%";
+      pill = pr <= p + 0.005 ? '<span class="pill ok">w zasięgu</span>' : pr <= p + 0.06 ? '<span class="pill mid">trzeba się spiąć</span>' : '<span class="pill bad">forma życia</span>';
+    }
+    return "<tr" + (gg === tempo ? ' class="me"' : "") + "><td>" + gg + (gg === tempo ? " (jego tempo)" : "") + "</td><td>" + win + '</td><td class="r">' + wr + '</td><td class="r">' + pill + "</td></tr>";
+  }).join("");
+  const minG = nd.perDay > 0 ? Math.ceil(nd.perDay / a) : 0;
+  $("#normFoot").textContent = "Nawet przy samych wygranych potrzebuje co najmniej " + minG + " gier dziennie. Liczone dla +" + SL.a.value + " LP za wygraną, −" + SL.b.value +
+    " LP za przegraną i podwójnych LP w " + SL.d.value + "% wygranych. Tabela zakłada stałą formę, a im wyżej, tym mocniejsi rywale.";
+}
+
+function verdict(p, tier) {
+  if (tier === "Challenger") return "WBITE. Można zamykać budę.";
+  if (p < 0.005) return "Prędzej Riot naprawi klienta.";
+  if (p < 0.03) return "Szansa jak na pentę na Yuumi. Ale niezerowa.";
+  if (p < 0.10) return "Ciężko, ale soloq widziało dziwniejsze rzeczy.";
+  if (p < 0.30) return "Robi się ciekawie. Zapnij pasy.";
+  if (p < 0.60) return "To już nie kopium, to plan.";
+  return "Pakuj walizki, Challenger czeka.";
+}
+
+function renderSim() {
+  const E = lastEst; if (!E) return;
+  $("#oWr").textContent = fmt(+SL.wr.value, 1) + "%";
+  $("#oG").textContent = SL.g.value;
+  $("#oA").textContent = "+" + SL.a.value;
+  $("#oB").textContent = "−" + SL.b.value;
+  $("#oD").textContent = SL.d.value + "%";
+  $("#oC").textContent = sign1(+SL.c.value);
+  $("#oK").textContent = fmt(+SL.k.value, 1);
+  const P = params();
+  if (P.endMs <= P.nowMs) { $("#pChall").textContent = E.tier === "Challenger" ? "100%" : "0%"; $("#verdict").textContent = "Sezon zakończony."; return; }
+  const S = simulate(P); lastSim = {S, P};
+  const pC = E.tier === "Challenger" ? 1 : S.pC;
+  $("#pChall").textContent = fmtP(pC);
+  $("#verdict").textContent = verdict(pC, E.tier);
+  const kop = Math.round((1 - pC) * 100);
+  $("#kopfill").style.width = kop + "%";
+  $("#koptxt").textContent = "kopium " + kop + "%";
+  $("#pGM").textContent = (E.tier === "Grandmaster" || E.tier === "Challenger") ? "jest" : fmtP(S.pG);
+  $("#pPeak").textContent = fmtP(S.pP);
+  const n = S.q50.length - 1;
+  $("#medEnd").textContent = fmt(S.q50[n]) + " LP";
+  let o = "Wróżka z Summoner's Rift mówi: w 8 na 10 symulacji kończy sezon między " + fmt(S.q10[n]) + " a " + fmt(S.q90[n]) + " LP, najczęściej w okolicach " + fmt(S.q50[n]) + " LP. ";
+  if (S.hitMed && S.pC >= 0.001) o += "Jeśli wbija Challengera, to zwykle około " + new Date(S.hitMed).toLocaleDateString("pl-PL", {day: "numeric", month: "long"}) + ".";
+  else o += "W żadnym z tych sezonów nie zobaczył Challengera. Kręć suwakami, może się uda.";
+  $("#oracle").textContent = o;
+  renderNorm();
+  renderFan();
+}
+
+/* ---------- wykres prognozy ---------- */
+function niceStep(range) { const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+
+function renderFan() {
+  if (!lastSim) return;
+  const {S, P} = lastSim, n = S.cps.length, T = S.tt[n - 1];
+  const Wd = 1000, Hd = 380, m = {l: 58, r: 168, t: 18, b: 36};
+  const cEnd = P.C0 != null ? P.C0 + P.cS * T : null, gEnd = P.G0 != null ? P.G0 + P.gS * T : null;
+  let ymin = Math.min(P.L0, ...S.q10) - 80, ymax = Math.max(P.L0, ...S.q90, cEnd || 0, P.C0 || 0, gEnd || 0) + 90;
+  ymin = Math.max(0, ymin);
+  const x = t => m.l + (t / T) * (Wd - m.l - m.r), y = v => m.t + (1 - (v - ymin) / (ymax - ymin)) * (Hd - m.t - m.b);
+  let g = "";
+  const step = niceStep(ymax - ymin);
+  for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step) g += '<line x1="' + m.l + '" x2="' + (Wd - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,.09)"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="#b9bce8">' + fmt(v) + "</text>";
+  const every = Math.max(1, Math.round(n / 7));
+  for (let i = 0; i < n; i += every) g += '<text x="' + x(S.tt[i]) + '" y="' + (Hd - 12) + '" text-anchor="middle" font-size="12" fill="#b9bce8">' + dShort(S.cps[i]) + "</text>";
+  const xs = [0].concat(S.tt), lo = [P.L0].concat(S.q10), md = [P.L0].concat(S.q50), hi = [P.L0].concat(S.q90);
+  const band = xs.map((t, i) => x(t) + "," + y(hi[i])).join(" ") + " " + xs.map((t, i) => x(t) + "," + y(lo[i])).reverse().join(" ");
+  g += '<polygon points="' + band + '" fill="rgba(209,143,10,.26)"/>';
+  if (P.G0 != null) g += '<line x1="' + x(0) + '" y1="' + y(P.G0) + '" x2="' + x(T) + '" y2="' + y(gEnd) + '" stroke="#2aa3d0" stroke-width="2.5" stroke-dasharray="8 6"/>';
+  if (P.C0 != null) g += '<line x1="' + x(0) + '" y1="' + y(P.C0) + '" x2="' + x(T) + '" y2="' + y(cEnd) + '" stroke="#e9588a" stroke-width="2.5" stroke-dasharray="8 6"/>';
+  g += '<polyline points="' + xs.map((t, i) => x(t) + "," + y(md[i])).join(" ") + '" fill="none" stroke="#d18f0a" stroke-width="3" stroke-linejoin="round"/>';
+  g += '<circle cx="' + x(0) + '" cy="' + y(P.L0) + '" r="6" fill="#ffd23f" stroke="#07081a" stroke-width="2"/>';
+  const labs = [];
+  if (cEnd != null) labs.push({v: cEnd, t: "próg Challengera " + fmt(cEnd), c: "#e9588a"});
+  if (gEnd != null) labs.push({v: gEnd, t: "próg GM " + fmt(gEnd), c: "#2aa3d0"});
+  labs.push({v: md[n], t: "typowy finisz " + fmt(md[n]), c: "#d18f0a"});
+  labs.sort((p, q) => q.v - p.v);
+  let prev = -1e9;
+  labs.forEach(l => { let yy = y(l.v); if (yy - prev < 17) yy = prev + 17; prev = yy; g += '<circle cx="' + (Wd - m.r + 9) + '" cy="' + yy + '" r="4" fill="' + l.c + '"/><text x="' + (Wd - m.r + 18) + '" y="' + (yy + 4) + '" font-size="13" fill="#fff8e7">' + esc(l.t) + "</text>"; });
+  g += '<line id="fanX" x1="0" x2="0" y1="' + m.t + '" y2="' + (Hd - m.b) + '" stroke="#fff8e7" stroke-opacity=".55" visibility="hidden"/>';
+  $("#fan").innerHTML = '<svg viewBox="0 0 ' + Wd + " " + Hd + '" role="img" aria-label="Prognoza LP do końca sezonu z rosnącymi progami">' + g + "</svg>";
+  const svg = $("#fan svg"), tip = $("#fanTip"), wrap = $("#fanWrap");
+  svg.onmousemove = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * Wd;
+    const t = clamp((px - m.l) / (Wd - m.l - m.r) * T, 0, T);
+    let bi = 0, bd = 1e9; S.tt.forEach((v, i) => { const d = Math.abs(v - t); if (d < bd) { bd = d; bi = i; } });
+    const cx = x(S.tt[bi]);
+    const ln = $("#fanX"); ln.setAttribute("x1", cx); ln.setAttribute("x2", cx); ln.setAttribute("visibility", "visible");
+    tip.innerHTML = "<b>" + new Date(S.cps[bi]).toLocaleDateString("pl-PL", {day: "numeric", month: "long"}) + "</b><br>typowo " + fmt(S.q50[bi]) + " LP<br>zakres " + fmt(S.q10[bi]) + " do " + fmt(S.q90[bi]) + " LP" +
+      (P.C0 != null ? "<br>próg Challengera " + fmt(P.C0 + P.cS * S.tt[bi]) : "") + (P.G0 != null ? "<br>próg GM " + fmt(P.G0 + P.gS * S.tt[bi]) : "");
+    const wr = wrap.getBoundingClientRect();
+    tip.style.left = clamp(cx / Wd * r.width + (r.left - wr.left), 90, wr.width - 90) + "px";
+    tip.style.top = (y(S.q90[bi]) / Hd * r.height + (r.top - wr.top)) + "px";
+    tip.style.display = "block";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; $("#fanX").setAttribute("visibility", "hidden"); };
+}
+
+/* ---------- historia LP ---------- */
+function renderHist() {
+  const hist = (DATA.history || []).filter(h => h.lp != null).map(h => ({t: Date.parse(h.t), lp: h.lp, seed: !!h.seed})).sort((p, q) => p.t - q.t);
+  const E = lastEst;
+  if (!hist.length) { $("#hist").innerHTML = '<p class="muted" style="padding:20px">Historia pojawi się po pierwszym pomiarze.</p>'; return; }
+  const Wd = 640, Hd = 360, m = {l: 50, r: 138, t: 16, b: 34};
+  const t0 = hist[0].t, t1 = Math.max(Date.now(), hist[hist.length - 1].t), span = Math.max(t1 - t0, 36e5);
+  const lps = hist.map(h => h.lp);
+  let ymin = Math.max(0, Math.min(...lps) - 90), ymax = Math.max(...lps, E.C0 || 0, E.peak || 0) + 110;
+  const x = t => m.l + (t - t0) / span * (Wd - m.l - m.r), y = v => m.t + (1 - (v - ymin) / (ymax - ymin)) * (Hd - m.t - m.b);
+  let g = "";
+  const step = niceStep(ymax - ymin);
+  for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step) g += '<line x1="' + m.l + '" x2="' + (Wd - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,.09)"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="#b9bce8">' + fmt(v) + "</text>";
+  const days = Math.max(1, Math.round(span / DAY)), every = Math.max(1, Math.ceil(days / 6));
+  for (let d = 0; d <= days; d += every) { const tt = t0 + d * DAY; if (tt <= t1) g += '<text x="' + x(tt) + '" y="' + (Hd - 12) + '" text-anchor="middle" font-size="12" fill="#b9bce8">' + dShort(tt) + "</text>"; }
+  const labs = [];
+  const hl = (v, c, t) => { g += '<line x1="' + m.l + '" x2="' + (Wd - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + c + '" stroke-width="2.5" stroke-dasharray="8 6"/>'; labs.push({v, t, c}); };
+  if (E.C0) hl(E.C0, "#e9588a", "Challenger " + fmt(E.C0));
+  if (E.G0) hl(E.G0, "#2aa3d0", "GM " + fmt(E.G0));
+  g += '<polyline points="' + hist.map(h => x(h.t) + "," + y(h.lp)).join(" ") + '" fill="none" stroke="#d18f0a" stroke-width="2.5" stroke-linejoin="round"/>';
+  hist.forEach((h, i) => { const last = i === hist.length - 1; g += '<circle cx="' + x(h.t) + '" cy="' + y(h.lp) + '" r="' + (last ? 6.5 : 4) + '" fill="' + (h.seed ? "#1d2150" : last ? "#ffd23f" : "#d18f0a") + '" stroke="' + (h.seed ? "#d18f0a" : "#07081a") + '" stroke-width="2"/>'; });
+  const lastH = hist[hist.length - 1];
+  labs.push({v: lastH.lp, t: "teraz " + fmt(lastH.lp) + " LP", c: "#ffd23f"});
+  labs.sort((p, q) => q.v - p.v);
+  let prev = -1e9;
+  labs.forEach(l => { let yy = y(l.v); if (yy - prev < 17) yy = prev + 17; prev = yy; g += '<circle cx="' + (Wd - m.r + 9) + '" cy="' + yy + '" r="4" fill="' + l.c + '"/><text x="' + (Wd - m.r + 18) + '" y="' + (yy + 4) + '" font-size="13" fill="#fff8e7">' + esc(l.t) + "</text>"; });
+  $("#hist").innerHTML = '<svg viewBox="0 0 ' + Wd + " " + Hd + '" role="img" aria-label="Historia LP na tle progów Challengera i Grandmastera">' + g + "</svg>";
+  const svg = $("#hist svg"), tip = $("#histTip"), wrap = $("#histWrap");
+  svg.onmousemove = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * Wd;
+    let b = hist[0], bd = 1e9; hist.forEach(h => { const d = Math.abs(x(h.t) - px); if (d < bd) { bd = d; b = h; } });
+    tip.innerHTML = "<b>" + fmt(b.lp) + " LP</b><br>" + (b.seed ? new Date(b.t).toLocaleDateString("pl-PL", {day: "numeric", month: "long"}) + ", dzienny punkt z op.gg" : dLong(b.t) + ", pomiar silnika");
+    const wr = wrap.getBoundingClientRect();
+    tip.style.left = clamp(x(b.t) / Wd * r.width + (r.left - wr.left), 110, wr.width - 110) + "px";
+    tip.style.top = (y(b.lp) / Hd * r.height + (r.top - wr.top)) + "px";
+    tip.style.display = "block";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; };
+}
+
+/* ---------- prog ---------- */
+function renderCut() {
+  const E = lastEst, live = liveHist().filter(h => h.chall != null);
+  const row = (name, color, v, s) => {
+    let trend;
+    if (s.measured == null) trend = "Trend: zbieram pomiary, potrzebuję przynajmniej doby. Na razie zakładam " + sign1(s.v) + " LP dziennie.";
+    else trend = "Zmierzony trend: " + sign(Math.round(s.measured * 10) / 10) + " LP dziennie z " + fmt(s.span, 1) + " dni pomiarów. Do symulacji biorę " + sign(Math.round(s.v * 10) / 10) + ".";
+    const end = seasonEnd(), D = Math.max(0, (end.ms - Date.now()) / DAY);
+    return '<div style="margin-bottom:16px"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="pill" style="background:' + color + ';color:#07081a">' + name + '</span><b class="num" style="font:400 34px/1 var(--fd)">' + (v != null ? fmt(v) + " LP" : "brak danych") +
+      '</b></div><p class="small muted" style="margin:6px 0 0">' + trend + (v != null ? " W ostatni dzień sezonu wyjdzie około " + fmt(v + s.v * D) + " LP." : "") + "</p></div>";
+  };
+  let h = row("Challenger", "var(--s-chall)", E.C0, E.cS) + row("Grandmaster", "var(--s-gm)", E.G0, E.gS);
+  const uniq = live.filter((p, i) => i === 0 || p.chall !== live[i - 1].chall || p.gm !== live[i - 1].gm);
+  if (uniq.length >= 2) {
+    h += '<table><thead><tr><th>Kiedy</th><th class="r">Challenger</th><th class="r">GM</th></tr></thead><tbody>' +
+      uniq.slice(-6).reverse().map(p => "<tr><td>" + dLong(Date.parse(p.t)) + '</td><td class="r">' + fmt(p.chall) + '</td><td class="r">' + (p.gm != null ? fmt(p.gm) : "") + "</td></tr>").join("") + "</tbody></table>";
+  }
+  h += '<p class="small muted" style="margin:10px 0 0">Progi czytam z nagłówka rankingu op.gg przy każdym sprawdzeniu. Awans do Challengera wymaga minimum 800 LP i miejsca w najlepszej trzysetce. Ranking przelicza się raz na dobę.</p>';
+  $("#cutBox").innerHTML = h;
+}
+
+/* ---------- postacie ---------- */
+function wrCell(w, l) {
+  const n = w + l, wr = n ? w / n : 0;
+  return '<div class="wr"><div class="wrbar"><i style="width:' + (wr * 100) + '%"></i></div><span>' + fmt(wr * 100) + "%</span></div>";
+}
+function renderChamps() {
+  const st = DATA.state, E = lastEst, ch = st.champions, week = st.week || [];
+  $("#weekBody").innerHTML = week.length ? week.map(c => {
+    const n = c.w + c.l, wr = c.w / n;
+    const pill = n < 5 ? '<span class="pill mid">mała próbka</span>' : wr >= 0.6 ? '<span class="pill ok">niesie</span>' : wr <= 0.42 ? '<span class="pill bad">tonie</span>' : '<span class="pill mid">trzyma poziom</span>';
+    return "<tr><td>" + esc(c.name) + '</td><td class="r">' + c.w + "W " + c.l + "L</td><td>" + wrCell(c.w, c.l) + '</td><td class="r">' + pill + "</td></tr>";
+  }).join("") : '<tr><td colspan="4" class="muted">Brak gier z ostatnich 7 dni.</td></tr>';
+  if (!ch || !ch.rows || !ch.rows.length) {
+    $("#awards").innerHTML = ""; $("#champBody").innerHTML = '<tr><td colspan="8" class="muted">Tabela postaci pojawi się po pierwszym pełnym sprawdzeniu.</td></tr>'; $("#pickBody").innerHTML = ""; return;
+  }
+  const rows = ch.rows.map(r => Object.assign({n: r.w + r.l, wr: (r.w + r.l) ? r.w / (r.w + r.l) : 0}, r));
+  const big = rows.filter(r => r.n >= 30);
+  const most = rows.slice().sort((p, q) => q.n - p.n)[0];
+  const best = big.slice().sort((p, q) => q.wr - p.wr)[0];
+  const worst = big.slice().sort((p, q) => p.wr - q.wr)[0];
+  const penta = rows.slice().sort((p, q) => (q.penta || 0) - (p.penta || 0) || (q.quadra || 0) - (p.quadra || 0))[0];
+  const aw = [];
+  if (most) aw.push(["Koń pociągowy", most.name, fmt(most.n) + " gier, czyli " + fmt(most.n / Math.max(1, E.games) * 100) + "% sezonu", "c"]);
+  if (best) aw.push(["Złote dziecko", best.name, fmt(best.wr * 100) + "% winrate w " + fmt(best.n) + " grach", "g"]);
+  if (worst && worst !== best) aw.push(["Czarna owca", worst.name, fmt(worst.wr * 100) + "% winrate w " + fmt(worst.n) + " grach", ""]);
+  if (penta && ((penta.penta || 0) + (penta.quadra || 0)) > 0) aw.push(["Łowca pent", penta.name, (penta.penta ? fmt(penta.penta) + " " + plur(penta.penta, "penta", "penty", "pent") + ", " : "") + fmt(penta.quadra || 0) + " " + plur(penta.quadra || 0, "quadra", "quadry", "quadr"), "yl"]);
+  $("#awards").innerHTML = aw.map(a => '<div class="award"><span class="tag ' + a[3] + '">' + a[0] + '</span><div class="who">' + esc(a[1]) + '</div><div class="small muted">' + esc(a[2]) + "</div></div>").join("");
+  const a = effA(), b = effB(), g = Math.max(1, Math.round(E.gpd));
+  $("#pickBody").innerHTML = big.slice().sort((p, q) => q.wr - p.wr).slice(0, 6).map(r => {
+    const d = g * (a * r.wr - b * (1 - r.wr));
+    return "<tr><td>" + esc(r.name) + '</td><td class="r">' + fmt(r.n) + "</td><td>" + wrCell(r.w, r.l) + '</td><td class="r ' + (d >= 0 ? "up" : "dn") + '">' + sign(Math.round(d)) + "</td></tr>";
+  }).join("");
+  $("#champBody").innerHTML = rows.slice(0, 12).map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(r.name) + '</td><td class="r">' + fmt(r.n) + "</td><td>" + wrCell(r.w, r.l) + '</td><td class="r">' + (r.kda != null ? fmt(r.kda, 2) : "") +
+    '</td><td class="r">' + (r.cs_min != null ? fmt(r.cs_min, 1) : "") + '</td><td class="r">' + fmt(r.penta || 0) + '</td><td class="r">' + fmt(r.quadra || 0) + "</td></tr>").join("");
+  $("#champNote").textContent = "sezon 2026, " + rows.length + " różnych postaci, stan z " + new Date(ch.t).toLocaleTimeString("pl-PL", {hour: "2-digit", minute: "2-digit"});
+}
+
+/* ---------- ciekawostki ---------- */
+function renderFacts() {
+  const st = DATA.state, E = lastEst, now = st.now, tot = st.champions && st.champions.total;
+  const f = [];
+  const len = tot && tot.cs && tot.cs_min ? tot.cs / tot.cs_min : 28;
+  const hours = E.games * len / 60;
+  f.push(["Czas w grze", fmt(hours) + " godz.", "To " + fmt(hours / 24, 1) + " doby non stop w " + fmt(E.games) + " rankedach tego sezonu. Średnia gra trwa " + fmt(len) + " min."]);
+  const be = effB() / (effA() + effB()), be0 = +SL.b.value / (+SL.a.value + +SL.b.value);
+  f.push(["Ekonomia LP", "+" + SL.a.value + " / −" + SL.b.value, "Na samych zwykłych grach potrzebowałby " + fmt(be0 * 100) + "% winrate, żeby wyjść na zero. Ratują go wygrane za podwójne LP (bonus Riotu za autofill), mniej więcej " + SL.d.value + "% zwycięstw. Z nimi próg opłacalności spada do " + fmt(be * 100) + "%."]);
+  if (now.ladder_rank && E.C0) f.push(["Kolejka do szczytu", fmt(Math.max(0, now.ladder_rank - 300)) + " osób", "Tylu graczy z EUW musi wyprzedzić, żeby wejść do najlepszej trzysetki. Jest teraz na miejscu " + fmt(now.ladder_rank) + "."]);
+  if (tot) f.push(["Multikille", fmt(tot.penta || 0) + " " + plur(tot.penta || 0, "penta", "penty", "pent"), fmt(tot.quadra || 0) + " " + plur(tot.quadra || 0, "quadra", "quadry", "quadr") + ", " + fmt(tot.triple || 0) + " tripli i " + fmt(tot.double || 0) + " dubli w tym sezonie. Średnie KDA " + (tot.kda != null ? fmt(tot.kda, 2) : "?") + ", udział w zabójstwach " + (tot.kp != null ? tot.kp + "%" : "?") + "."]);
+  if (tot && tot.k != null) f.push(["Przeciętna gra", fmt(tot.k, 1) + " / " + fmt(tot.d, 1) + " / " + fmt(tot.a, 1), "Zabójstwa, śmierci i asysty na grę. Do tego " + fmt(tot.cs || 0) + " CS (" + fmt(tot.cs_min || 0, 1) + " na minutę) i " + fmt(tot.gold || 0) + " złota."]);
+  if (st.seasons && st.seasons.length) {
+    const s = st.seasons.slice().reverse();
+    f.push(["Glow-up", s[0].tier + " → " + (TIER_PL[now.tier] || now.tier), "Droga przez sezony: " + s.map(x => x.season + " " + x.tier).join(", ") + ", a teraz " + (now.tier || "") + " " + fmt(now.lp) + " LP."]);
+  }
+  if (st.mastery && st.mastery.length) f.push(["Miłość życia", st.mastery[0].name, fmt(st.mastery[0].points) + " punktów mastery, poziom " + st.mastery[0].level + ". Dalej: " + st.mastery.slice(1, 4).map(x => x.name).join(", ") + "."]);
+  if (E.wN) f.push(["Tempo", fmt(E.gpd, 1) + " gier dziennie", "W ostatnich 7 dniach zagrał " + E.wN + " rankedów z bilansem " + E.wW + "W " + E.wL + "L. To " + fmt(E.gpd * len / 60, 1) + " godz. gry dziennie."]);
+  $("#facts").innerHTML = f.map(x => '<div class="fact"><span class="muted small">' + esc(x[0]) + '</span><b class="num">' + esc(x[1]) + '</b><span class="small">' + esc(x[2]) + "</span></div>").join("");
+}
+
+/* ---------- dziennik ---------- */
+function renderLog() {
+  const live = liveHist(), ev = [];
+  for (let i = 1; i < live.length; i++) {
+    const d = live[i].lp - live[i - 1].lp, dW = (live[i].w || 0) - (live[i - 1].w || 0), dL = (live[i].l || 0) - (live[i - 1].l || 0);
+    if (d === 0 && dW === 0 && dL === 0) continue;
+    ev.push({t: live[i].t, d, dW, dL, lp: live[i].lp});
+  }
+  if (!ev.length) { $("#logBox").innerHTML = '<p class="muted" style="margin:0">Silnik dopiero zaczął patrzeć. Pierwszy wpis pojawi się po następnej grze.</p>'; return; }
+  $("#logBox").innerHTML = ev.slice(-15).reverse().map(e => {
+    const txt = (e.dW ? e.dW + " wygr. " : "") + (e.dL ? e.dL + " przegr. " : "") + (!e.dW && !e.dL ? "korekta bez gry " : "") + "→ " + fmt(e.lp) + " LP";
+    return '<div class="logrow"><span class="muted">' + dLong(Date.parse(e.t)) + '</span><b class="' + (e.d >= 0 ? "up" : "dn") + '">' + sign(e.d) + " LP</b><span>" + esc(txt) + "</span></div>";
+  }).join("");
+}
+
+function renderHow() {
+  const E = lastEst;
+  $("#howBox").innerHTML =
+    "<p>Silnik co kilkanaście minut czyta trzy publiczne strony op.gg: profil, tabelę rankingu EUW i tabelę postaci. LP i bilans bierze z tego źródła, które ma więcej rozegranych gier, czyli jest świeższe.</p>" +
+    "<p>Szansa to wynik 16 000 symulowanych końcówek sezonu. W każdej z nich codziennie losowana jest liczba gier (średnio tyle, ile grał w ostatnich 7 dniach), każda gra to rzut monetą z jego winrate, a po każdej dobie sprawdzam, czy LP przebiło ruchomy próg.</p>" +
+    "<p>Winrate do symulacji: " + fmt(E.p * 100, 1) + "% (mieszanka całego sezonu i ostatnich 7 dni), z niepewnością ±" + fmt(E.pSd * 100, 1) + " pp. LP za grę: +" + fmt(E.w) + " za wygraną i −" + fmt(E.l) + " za przegraną, a " + fmt(E.d * 100) + "% wygranych liczę podwójnie, bo Riot daje podwójne LP za wygraną z autofillem." +
+    (E.ng ? " Doszacowane z " + E.ng + " gier zmierzonych przez silnik." : " Na start z jego ostatnich gier na op.gg, silnik poprawia te liczby z każdą grą.") + "</p>" +
+    "<p>Próg Challengera startuje z dzisiejszej wartości i rośnie w tempie z pomiarów. Dopóki pomiarów jest mało, przyjmuję +6 LP dziennie dla Challengera i +5 dla Grandmastera. Im wyżej wejdzie, tym mocniejsi rywale, więc winrate w symulacji spada o 0,5 pp na każde 100 LP ponad obecny poziom. Wszystko to można przestawić suwakami.</p>";
+}
+
+$("#tagl").textContent = TAGLINES[Math.floor(Date.now() / DAY) % TAGLINES.length] + ".";
+load();
+setInterval(load, 60000);
+let rsz = null;
+window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (DATA && lastEst) renderRoad(); }, 200); });
+setInterval(() => { if (DATA && DATA.state && DATA.state.now) renderCountdown(); }, 60000);
+</script>
+</body>
+</html>
