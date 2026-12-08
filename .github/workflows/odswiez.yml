@@ -1,5 +1,12 @@
 name: Odswiez dane
 
+# Jak to dziala:
+# 1. Zadanie "odswiez" czyta op.gg i zapisuje dane na galezi "dane".
+# 2. Zadanie "lancuch" czeka 4,5 minuty i odpala nastepny przebieg. Dzieki temu dane odswiezaja sie
+#    co 5 minut, nawet gdy harmonogram GitHuba sie spoznia (w nowych repo potrafi o godziny).
+# 3. Harmonogram jest zabezpieczeniem: kiedy odpali i zobaczy, ze lancuch nie zyje, startuje go od nowa.
+# Lancuch konczy sie sam po koncu sezonu.
+
 on:
   schedule:
     - cron: "3-59/5 * * * *"
@@ -13,6 +20,9 @@ on:
 permissions:
   contents: write
   actions: write
+
+env:
+  KONIEC_LANCUCHA: "2027-01-07T00:00:00Z"
 
 jobs:
   odswiez:
@@ -45,22 +55,56 @@ jobs:
           git commit --quiet -m "dane $(date -u +%Y-%m-%dT%H:%MZ)"
           git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dane
 
-  # Pomost na czas, gdy harmonogram GitHuba sie spoznia: przebieg odpalony recznie z lancuch=N
-  # czeka 4,5 minuty i odpala nastepny z N-1. Lancuch sam sie konczy, kiedy licznik dojdzie do zera.
   lancuch:
     needs: odswiez
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.lancuch != '' && inputs.lancuch != '0' }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 9
     steps:
-      - name: Poczekaj i odpal nastepny przebieg
+      - name: Nastepny przebieg
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ZDARZENIE: ${{ github.event_name }}
           N: ${{ inputs.lancuch }}
+          TEN_PRZEBIEG: ${{ github.run_id }}
         run: |
-          case "$N" in ''|*[!0-9]*) N=0 ;; esac
-          if [ "$N" -gt 24 ]; then N=24; fi
-          if [ "$N" -le 0 ]; then echo "koniec lancucha"; exit 0; fi
+          odpal() {
+            for proba in 1 2 3 4 5; do
+              if gh workflow run odswiez.yml -R "$REPO" --ref main -f lancuch="$1"; then
+                echo "odpalony nastepny przebieg, licznik $1"
+                return 0
+              fi
+              sleep 15
+            done
+            echo "nie udalo sie odpalic nastepnego przebiegu"
+            return 0
+          }
+
+          if [ "$(date -u +%s)" -ge "$(date -u -d "$KONIEC_LANCUCHA" +%s)" ]; then
+            echo "sezon sie skonczyl, lancuch nie jest juz potrzebny"
+            exit 0
+          fi
+
+          if [ "$ZDARZENIE" = "schedule" ]; then
+            # Harmonogram: wystartuj lancuch tylko wtedy, gdy zaden nie zyje.
+            zywe=$(gh run list -R "$REPO" --workflow odswiez.yml --event workflow_dispatch --limit 20 --json databaseId,status \
+              -q "[.[] | select(.status != \"completed\" and .databaseId != $TEN_PRZEBIEG)] | length" || echo "blad")
+            if [ "$zywe" = "0" ]; then
+              echo "lancuch nie zyje, startuje nowy"
+              odpal 9000
+            else
+              echo "lancuch zyje albo nie dalo sie sprawdzic ($zywe), nic nie robie"
+            fi
+            exit 0
+          fi
+
+          case "${N:-0}" in ''|*[!0-9]*) N=0 ;; esac
+          N="${N:-0}"
+          if [ "$N" -gt 9000 ]; then N=9000; fi
+          if [ "$N" -le 0 ]; then
+            echo "koniec lancucha"
+            exit 0
+          fi
           sleep 270
-          gh workflow run odswiez.yml -R "${{ github.repository }}" --ref main -f lancuch=$((N-1))
-          echo "odpalony nastepny przebieg, zostalo $((N-1))"
+          odpal "$((N-1))"
