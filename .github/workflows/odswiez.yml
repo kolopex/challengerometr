@@ -4,18 +4,23 @@ on:
   schedule:
     - cron: "3-59/5 * * * *"
   workflow_dispatch:
+    inputs:
+      lancuch:
+        description: "Ile kolejnych przebiegow odpalic po tym, co 5 minut (0 = tylko ten jeden)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
-
-concurrency:
-  group: odswiez
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   odswiez:
     runs-on: ubuntu-latest
     timeout-minutes: 6
+    concurrency:
+      group: odswiez
+      cancel-in-progress: false
     steps:
       - name: Kod silnika
         uses: actions/checkout@v4
@@ -39,3 +44,23 @@ jobs:
           git add -A
           git commit --quiet -m "dane $(date -u +%Y-%m-%dT%H:%MZ)"
           git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dane
+
+  # Pomost na czas, gdy harmonogram GitHuba sie spoznia: przebieg odpalony recznie z lancuch=N
+  # czeka 4,5 minuty i odpala nastepny z N-1. Lancuch sam sie konczy, kiedy licznik dojdzie do zera.
+  lancuch:
+    needs: odswiez
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.lancuch != '' && inputs.lancuch != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Poczekaj i odpal nastepny przebieg
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ inputs.lancuch }}
+        run: |
+          case "$N" in ''|*[!0-9]*) N=0 ;; esac
+          if [ "$N" -gt 24 ]; then N=24; fi
+          if [ "$N" -le 0 ]; then echo "koniec lancucha"; exit 0; fi
+          sleep 270
+          gh workflow run odswiez.yml -R "${{ github.repository }}" --ref main -f lancuch=$((N-1))
+          echo "odpalony nastepny przebieg, zostalo $((N-1))"
