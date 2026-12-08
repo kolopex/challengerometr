@@ -397,12 +397,35 @@ const SNAP = window.SNAPSHOT || null;
 let DATA = null, target = "chall", touched = false, lastSim = null, lastEst = null;
 
 /* ---------- pobieranie ---------- */
+/* Dwa źródła tego samego pliku. API GitHuba oddaje go od razu po zapisie, ale ma limit zapytań na adres IP.
+   Adres raw nie ma limitu, za to potrafi podawać wersję sprzed kilku minut. Strona nigdy nie cofa się do starszych danych. */
 const DATA_URL = "https://raw.githubusercontent.com/kolopex/challengerometr/dane/dane.json";
-async function load() {
+const API_URL = "https://api.github.com/repos/kolopex/challengerometr/contents/dane.json?ref=dane";
+let apiLast = 0, apiBlockedUntil = 0;
+async function fetchData(fresh) {
+  const t = Date.now();
+  if (fresh && t >= apiBlockedUntil) {
+    apiLast = t;
+    try {
+      const r = await fetch(API_URL + "&t=" + t, {cache: "no-store", headers: {Accept: "application/vnd.github.raw+json"}});
+      if (r.ok) return await r.json();
+      if (r.status === 403 || r.status === 429) apiBlockedUntil = t + 20 * 60000;
+    } catch (e) {}
+  }
+  const r = await fetch(DATA_URL + "?t=" + t, {cache: "no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return await r.json();
+}
+function dataAgeMin() {
+  const lc = DATA && DATA.state && DATA.state.engine && DATA.state.engine.last_check;
+  return lc ? (Date.now() - Date.parse(lc)) / 60000 : 1e9;
+}
+function wantFresh() { return dataAgeMin() > 6 && Date.now() - apiLast > 120000; }
+async function load(fresh) {
   try {
-    const r = await fetch(DATA_URL + "?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    DATA = await r.json();
+    const d = await fetchData(fresh);
+    const older = DATA && DATA.server_time && d.server_time && Date.parse(d.server_time) < Date.parse(DATA.server_time);
+    if (!older) DATA = d;
     render();
     return true;
   } catch (e) {
@@ -422,7 +445,7 @@ $("#btnRefresh").addEventListener("click", async () => {
   const before = lastCheck();
   $("#btnRefresh").textContent = "Pobieram...";
   $("#btnRefresh").disabled = true;
-  const ok = await load();
+  const ok = await load(true);
   $("#btnRefresh").disabled = false;
   $("#btnRefresh").textContent = "Odśwież";
   const after = lastCheck();
@@ -1069,8 +1092,8 @@ function renderHow() {
 }
 
 $("#tagl").textContent = TAGLINES[Math.floor(Date.now() / DAY) % TAGLINES.length] + ".";
-load();
-setInterval(load, 60000);
+load(true);
+setInterval(() => load(wantFresh()), 60000);
 let rsz = null;
 window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (DATA && lastEst) renderRoad(); }, 200); });
 setInterval(() => { if (DATA && DATA.state && DATA.state.now) renderCountdown(); }, 60000);
