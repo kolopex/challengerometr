@@ -57,7 +57,7 @@ jobs:
 
   lancuch:
     needs: odswiez
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
