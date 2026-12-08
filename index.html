@@ -204,6 +204,7 @@ footer{color:var(--muted);font-size:13px}
     <div class="logo">CHALLENGERO<span>METR</span></div>
     <div class="small" id="tagl" style="color:var(--cyan);margin-top:4px"></div>
     <div class="status" id="status">Łączę się z silnikiem...</div>
+    <div class="status" id="refNote" role="status" aria-live="polite" style="color:var(--yellow);min-height:1.3em"></div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn primary" id="btnRefresh" type="button">Odśwież</button>
@@ -403,14 +404,32 @@ async function load() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     DATA = await r.json();
     render();
+    return true;
   } catch (e) {
     if (!DATA) $("#status").textContent = "Nie udało się pobrać danych. Odśwież stronę za chwilę.";
+    return false;
   }
 }
+let refTimer = null;
+function refNote(msg) {
+  const el = $("#refNote");
+  el.textContent = msg;
+  clearTimeout(refTimer);
+  refTimer = setTimeout(() => { el.textContent = ""; }, 15000);
+}
+function lastCheck() { return (DATA && DATA.state && DATA.state.engine && DATA.state.engine.last_check) || null; }
 $("#btnRefresh").addEventListener("click", async () => {
+  const before = lastCheck();
   $("#btnRefresh").textContent = "Pobieram...";
-  await load();
+  $("#btnRefresh").disabled = true;
+  const ok = await load();
+  $("#btnRefresh").disabled = false;
   $("#btnRefresh").textContent = "Odśwież";
+  const after = lastCheck();
+  const hm = after ? new Date(after).toLocaleTimeString("pl-PL", {hour: "2-digit", minute: "2-digit"}) : "";
+  if (!ok) refNote("Nie udało się pobrać danych. Spróbuj za chwilę.");
+  else if (after && after !== before) refNote("Są nowe dane, silnik czytał op.gg o " + hm + ".");
+  else refNote("To najświeższe dane. Silnik czytał op.gg o " + hm + " i sam zagląda tam co kilka do kilkunastu minut. Nowe dane pojawią się tu same, bez klikania.");
 });
 
 /* ---------- koniec sezonu ---------- */
@@ -537,7 +556,7 @@ function render() {
   let s = "";
   if (eng.last_ok) s += "Dane z op.gg pobrane " + agoPl((Date.now() - Date.parse(eng.last_ok)) / 60000) + " (o <b>" + new Date(eng.last_ok).toLocaleTimeString("pl-PL", {hour: "2-digit", minute: "2-digit"}) + "</b>). ";
   if (now && now.opgg_updated_min != null) s += "Profil na op.gg odświeżony " + agoPl(now.opgg_updated_min + (Date.now() - Date.parse(now.t)) / 60000) + ". ";
-  s += "Silnik zagląda na op.gg co kilkanaście minut.";
+  s += "Silnik zagląda na op.gg co kilka do kilkunastu minut.";
   $("#status").innerHTML = s || "Silnik zbiera pierwsze dane...";
   $("#errbox").innerHTML = eng.last_error ? '<div class="err">Ostatnie sprawdzenie się nie udało: ' + esc(eng.last_error) + ". Silnik spróbuje ponownie przy następnym przebiegu. Na ekranie są ostatnie dobre dane.</div>" : "";
   if (!now) return;
