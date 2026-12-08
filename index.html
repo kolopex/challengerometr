@@ -581,7 +581,7 @@ function streakInfo() {
   if (last !== "?") while (i >= 0 && seq[i] === last) { n++; i--; }
   const plus = (i >= 0 && seq[i] !== "?") ? "" : "+";
   let big, txt, cls;
-  if (last === "?") { cls = "u"; big = "SERIA NIEZNANA"; txt = "Zagrał kilka gier, kiedy aplikacja nie patrzyła. Wyjaśni się po następnej grze."; }
+  if (last === "?") { cls = "u"; big = "SERIA NIEZNANA"; txt = "Zagrał kilka gier między pomiarami, więc nie znam ich kolejności. Wyjaśni się po następnej grze."; }
   else if (last === "W") {
     cls = "w"; big = n >= 2 ? "WINSTREAK: " + n + plus : "BEZ SERII";
     txt = n === 1 ? "Ostatnia gra wygrana. Seria dopiero się rozkręca." : n === 2 ? "Dwie z rzędu. Pachnie winstreakiem." : n <= 4 ? "Nie dotykać, działa." : "Ktoś tu znalazł przycisk do wygrywania.";
@@ -749,7 +749,7 @@ function renderTen() {
   $("#tenDots").innerHTML = T.seq.split("").map(c => '<i class="' + (c === "W" || c === "L" ? c : "U") + '">' + (c === "W" || c === "L" ? c : "?") + "</i>").join("");
   const need = normNeed("chall"), E = lastEst;
   let t = T.n < 10 ? "Na razie znam " + T.n + " " + plur(T.n, "grę", "gry", "gier") + ". " : "";
-  if (T.approx) t += "Część gier rozegrał przy wyłączonej aplikacji, więc bilans jest przybliżony. ";
+  if (T.approx) t += "Część gier rozegrał między pomiarami silnika, więc bilans jest przybliżony.";
   if (need && need.perDay > 0) t += "Na Challengera potrzebuje średnio " + sign(Math.ceil(need.perDay / Math.max(1, E.gpd) * 10)) + " LP na każde 10 gier.";
   $("#tenNote").textContent = t;
   $("#weekLine").textContent = E.wN ? "Ostatnie 7 dni: " + E.wW + "W " + E.wL + "L, czyli " + fmt(E.wW / E.wN * 100) + "% winrate przy " + fmt(E.gpd, 1) + " gry dziennie." : "";
